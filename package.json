@@ -105,8 +105,8 @@
     "@huggingface/inference": "^2.8.1",
     "@huggingface/transformers": "^3.7.2",
     "@imengyu/vue3-context-menu": "^1.5.2",
-    "@langchain/core": "^0.3.21",
-    "@langchain/textsplitters": "^0.1.0",
+    "@langchain/core": "^1.5.1",
+    "@langchain/textsplitters": "^1.0.2",
     "@manuscripts/prosemirror-recreate-steps": "^0.1.4",
     "@mdit/plugin-katex": "^0.23.4-cjs.0",
     "@mistralai/mistralai": "^1.10.0",
@@ -160,7 +160,6 @@
     "highlight.js": "^11.11.1",
     "html-to-text": "^9.0.5",
     "html2canvas-pro": "^1.5.11",
-    "html2pdf.js": "github:nbonamy-kochava/html2pdf.js#3eef0f8c0980705d0180896e1801bd4fc087945d",
     "icns-lib": "^1.0.1",
     "javascript-time-ago": "^2.5.11",
     "katex": "^0.19.1",
@@ -170,7 +169,7 @@
     "markdown-it-diagram": "^1.1.6",
     "markdown-it-mark": "^4.0.0",
     "mermaid": "^12.4.0",
-    "minimatch": "^10.0.3",
+    "minimatch": "^11.0.9",
     "mitt": "^3.0.1",
     "multi-llm-ts": "5.1.0-beta9",
     "number-flip-animation": "^2.1.1",
@@ -214,5 +213,21 @@
       "target": "portable"
     }
   },
-  "overrides": {}
+  "overrides": {
+    "@huggingface/transformers": {
+      "sharp": "^0.35.5"
+    },
+    "@mdit/plugin-katex": {
+      "katex": "$katex"
+    },
+    "exceljs": {
+      "uuid": "$uuid"
+    },
+    "multi-llm-ts": {
+      "minimatch": "$minimatch"
+    },
+    "pptxgenjs": {
+      "image-size": "^2.2.0"
+    }
+  }
 }

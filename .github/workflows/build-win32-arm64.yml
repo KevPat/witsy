@@ -55,29 +55,32 @@ jobs:
         continue-on-error: true
         shell: bash
         run: echo "${{ secrets.SM_CLIENT_CERT_FILE_B64 }}" | base64 --decode > /d/Certificate_pkcs12.p12
+      # secrets go to the steps that use them, never to GITHUB_ENV (every later step, third-party actions included, would get them)
       - name: Set DigiCert Environment Variables
         if: steps.signing.outputs.enabled == 'true' && steps.certfile.outcome == 'success'
         shell: bash
         run: |
-          echo "SM_HOST=${{ secrets.SM_HOST }}" >> "$GITHUB_ENV"
-          echo "SM_API_KEY=${{ secrets.SM_API_KEY }}" >> "$GITHUB_ENV"
           echo "SM_CLIENT_CERT_FILE=D:\\Certificate_pkcs12.p12" >> "$GITHUB_ENV"
-          echo "SM_CLIENT_CERT_PASSWORD=${{ secrets.SM_CLIENT_CERT_PASSWORD }}" >> "$GITHUB_ENV"
       - name: Sync Certificates
         id: certsync
         if: steps.signing.outputs.enabled == 'true' && steps.certfile.outcome == 'success'
         continue-on-error: true
         run: smctl windows certsync
         shell: cmd
-      - name: Enable signing
-        if: steps.certsync.outcome == 'success'
-        shell: bash
-        run: echo "SM_CODE_SIGNING_CERT_SHA1_HASH=${{ secrets.SM_CODE_SIGNING_CERT_SHA1_HASH }}" >> "$GITHUB_ENV"
+        env:
+          SM_HOST: ${{ secrets.SM_HOST }}
+          SM_API_KEY: ${{ secrets.SM_API_KEY }}
+          SM_CLIENT_CERT_PASSWORD: ${{ secrets.SM_CLIENT_CERT_PASSWORD }}
       - name: Build script
         run: ./build/build.ps1
         env:
           NODE_OPTIONS: --max_old_space_size=4096
           PREBUILDS_ONLY: "1"
+          SM_HOST: ${{ secrets.SM_HOST }}
+          SM_API_KEY: ${{ secrets.SM_API_KEY }}
+          SM_CLIENT_CERT_PASSWORD: ${{ secrets.SM_CLIENT_CERT_PASSWORD }}
+          # signing is enabled only when the certificate sync worked; an empty hash builds the unsigned package
+          SM_CODE_SIGNING_CERT_SHA1_HASH: ${{ steps.certsync.outcome == 'success' && secrets.SM_CODE_SIGNING_CERT_SHA1_HASH || '' }}
       - name: List packages
         uses: mathiasvr/command-output@34408ea3d0528273faff3d9e201761ae96106cd0 # v2.0.0
         id: packagelist
